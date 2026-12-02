@@ -59,7 +59,7 @@ reconnects by serial. Each call sends at most one capture command to the host.
 Alpha Tether is an independent project. Sony and its affiliates do not develop,
 license, endorse, or support Alpha Tether.
 
-The planned MIT license covers Alpha Tether code cleared for public release.
+Alpha Tether is licensed under the [MIT License](LICENSE).
 The Sony Camera Remote SDK is separately licensed. Obtain it directly from
 Sony, review the terms for your version and jurisdiction, and build the native
 host locally. Keep Sony SDK headers, libraries, drivers, samples, manuals, and
@@ -73,5 +73,5 @@ See the [Sony Camera Remote SDK agreement](https://support.d-imaging.sony.co.jp/
 
 Run `python -m unittest discover -s tests -v` after installing the package.
 Before the first public tag, verify real single- and dual-camera RAW capture
-and reconnect, confirm publication rights, and review the public files and
+and reconnect, confirm the SDK distribution terms, and review the public files and
 artifacts for company information and unauthorized SDK material.
