@@ -1,0 +1,6 @@
+include native/CMakeLists.txt
+include native/sony_host.cpp
+include native/build-windows.ps1
+global-exclude *.exe *.dll *.lib *.zip *.msi *.sys *.cab *.arw *.ARW
+global-exclude CameraRemote_SDK.h CrCommandData.h CrError.h IDeviceCallback.h
+global-exclude MIT-license-draft.txt
