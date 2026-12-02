@@ -75,3 +75,13 @@ Run `python -m unittest discover -s tests -v` after installing the package.
 Before the first public tag, verify real single- and dual-camera RAW capture
 and reconnect, confirm the SDK distribution terms, and review the public files and
 artifacts for company information and unauthorized SDK material.
+
+## Continuous integration
+
+GitHub Actions tests the installed Python package on Windows and runs a portable
+subprocess test on Linux. It also builds and checks the wheel and source archive
+and verifies the Windows build diagnostic for a missing Sony SDK.
+
+To check a real native build locally, run the build command above with the SDK
+you obtained from Sony. Hardware capture and reconnect remain manual release
+checks. CI verifies distributions without publishing them.

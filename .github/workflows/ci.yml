@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Python ${{ matrix.python }} on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest]
+        python: ['3.11', '3.12', '3.13', '3.14']
+        include:
+          - os: ubuntu-latest
+            python: '3.14'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install the package
+        run: python -m pip install .
+      - name: Run the Python suite
+        run: python -W error::ResourceWarning -m unittest discover -s tests -v
+
+  distributions:
+    name: Source and wheel validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Install packaging tools
+        run: python -m pip install build twine
+      - name: Build and check distributions
+        run: |
+          python -m build
+          python -m twine check --strict dist/*
+          python .github/scripts/check_distributions.py dist
+      - name: Test the installed wheel
+        run: |
+          python -m pip install dist/*.whl
+          python -W error::ResourceWarning -m unittest discover -s tests -v
+
+  windows-native:
+    name: Windows missing-SDK configuration
+    runs-on: windows-2022
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Check the missing-SDK diagnostic
+        shell: pwsh
+        run: |
+          $root = Join-Path $env:RUNNER_TEMP 'alpha-tether-cmake'
+          $missingSdk = Join-Path $root 'missing-sdk'
+          $output = cmake -S native -B "$root/build" -G 'Visual Studio 17 2022' -A x64 "-DCRSDK_ROOT=$missingSdk" 2>&1 | Out-String
+          $exitCode = $LASTEXITCODE
+          Write-Output $output
+          if ($exitCode -eq 0 -or $output -notmatch 'Set CRSDK_ROOT') {
+              throw 'Expected CMake to reject the missing SDK and explain how to configure it.'
+          }
+          exit 0
